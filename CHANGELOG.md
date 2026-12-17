@@ -6,7 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-17
+## [0.1.0-rc.2] - 2026-12-17
+
+### Added
+
+- `OrderStatus` enum naming the gateway OrderStatus codes the package maps.
+- `PaymentStatus::Pending` and `OrderResponse::isPending()` for orders registered but not paid yet.
+
+### Changed
+
+- Payment statuses follow the gateway's OrderStatus table. OrderStatus `6` and `-1` (declined) are now reported as rejected, and statuses `1` and `3` are no longer mapped.
+- The status flags (`isSuccessful()`, `isRejected()` and the others) are derived from `status()`, so they can no longer contradict each other.
+- `isFailed()` no longer counts pending orders as failed.
+
+### Fixed
+
+- OrderStatus `0` (registered, not paid) was reported as a successful payment.
+
+## [0.1.0-rc.1] - 2026-12-17
 
 ### Added
 
@@ -21,5 +38,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `GatewayClient` on Guzzle, with a 10 second timeout, TLS verification enabled, and retries on connection failures.
 - Typed exceptions implementing the `SatimException` interface.
 
-[Unreleased]: https://github.com/yacinediaf/satim-php/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/yacinediaf/satim-php/releases/tag/v0.1.0
+[Unreleased]: https://github.com/yacinediaf/satim-php/compare/v0.1.0-rc.2...HEAD
+[0.1.0-rc.2]: https://github.com/yacinediaf/satim-php/compare/v0.1.0-rc.1...v0.1.0-rc.2
+[0.1.0-rc.1]: https://github.com/yacinediaf/satim-php/releases/tag/v0.1.0-rc.1
