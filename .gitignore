@@ -1,0 +1,13 @@
+/vendor
+/build
+/coverage
+/.phpunit.cache
+/.phpunit.result.cache
+/.php-cs-fixer.cache
+/.rector.cache
+/.idea
+/.vscode
+composer.lock
+junit.xml
+coverage.xml
+.DS_Store

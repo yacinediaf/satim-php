@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this package are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `Satim` client with `register()`, `confirm()`, `status()` and `refund()` operations.
+- `Satim::create()` factory for the test and production environments.
+- Immutable `PaymentRequest` value object with validation on construction and `with*()` methods.
+- `Credentials` value object that masks the password in debug output.
+- `Environment`, `Currency` and `Language` enums.
+- `RegisterResponse` and `OrderResponse` result objects, with status helpers and card and order accessors.
+- `PaymentStatus` enum resolving an order to successful, refunded, rejected, cancelled, expired or failed.
+- `GatewayClient` on Guzzle, with a 10 second timeout, TLS verification enabled, and retries on connection failures.
+- Typed exceptions implementing the `SatimException` interface.

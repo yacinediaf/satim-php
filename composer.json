@@ -1,0 +1,68 @@
+{
+    "name": "yacinediaf/satim-php",
+    "description": "PHP client for the Satim.dz payment gateway (CIB and EDAHABIA cards).",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["satim", "payment", "algeria", "cib", "edahabia", "dzd", "gateway"],
+    "homepage": "https://github.com/YacineDiaf/satim-php",
+    "support": {
+        "issues": "https://github.com/YacineDiaf/satim-php/issues",
+        "source": "https://github.com/YacineDiaf/satim-php"
+    },
+    "authors": [
+        {
+            "name": "YacineDiaf"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "guzzlehttp/guzzle": "^7.8",
+        "psr/log": "^2.0 || ^3.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.20",
+        "pestphp/pest": "^3.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "rector/rector": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "YacineDiaf\\Satim\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "YacineDiaf\\Satim\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "lint": "pint",
+        "refactor": "rector",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "test:unit": "pest --coverage --min=100",
+        "test:lint": "pint --test",
+        "test:types": "@analyse",
+        "test:refactor": "rector --dry-run",
+        "test": [
+            "@test:lint",
+            "@test:types",
+            "@test:refactor",
+            "@test:unit"
+        ]
+    }
+}
