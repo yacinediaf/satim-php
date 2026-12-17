@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
 ### Added
 
 - `Satim` client with `register()`, `confirm()`, `status()` and `refund()` operations.
@@ -18,3 +20,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `PaymentStatus` enum resolving an order to successful, refunded, rejected, cancelled, expired or failed.
 - `GatewayClient` on Guzzle, with a 10 second timeout, TLS verification enabled, and retries on connection failures.
 - Typed exceptions implementing the `SatimException` interface.
+
+[Unreleased]: https://github.com/yacinediaf/satim-php/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/yacinediaf/satim-php/releases/tag/v0.1.0
