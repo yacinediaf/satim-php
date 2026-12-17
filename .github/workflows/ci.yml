@@ -6,8 +6,38 @@ on:
   pull_request:
 
 jobs:
+  quality:
+    name: Code quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: mbstring
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
+
+      - name: Code style (Pint)
+        run: composer test:lint
+
+      - name: Static analysis (PHPStan)
+        run: composer test:types
+
+      - name: Refactoring check (Rector)
+        run: composer test:refactor
+
   tests:
-    name: PHP ${{ matrix.php }} (${{ matrix.stability }})
+    name: Tests - PHP ${{ matrix.php }} (${{ matrix.stability }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -25,13 +55,10 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: xdebug
-          extensions: mbstring, json
-
-      - name: Validate composer.json
-        run: composer validate --strict
+          extensions: mbstring
 
       - name: Install dependencies
         run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
 
-      - name: Run the test suite
-        run: composer test
+      - name: Run tests with coverage
+        run: composer test:unit
