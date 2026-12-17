@@ -11,8 +11,10 @@ A PHP client for the [Satim.dz](https://satim.dz) payment gateway, used for CIB 
 ## Installation
 
 ```bash
-composer require yacinediaf/satim-php
+composer require yacinediaf/satim-php:^0.1@RC
 ```
+
+The package is in release-candidate stage, so the `@RC` flag is needed until `0.1.0` is released.
 
 ## Quick start
 
@@ -90,18 +92,19 @@ $refund->isRefunded();
 
 ## Order status
 
-`OrderResponse::status()` returns a `PaymentStatus` enum:
+`OrderResponse::status()` returns a `PaymentStatus` enum, resolved from the gateway's OrderStatus code (the `OrderStatus` enum). The first matching rule wins:
 
-| Status | Meaning |
+| Status | When |
 |---|---|
-| `Successful` | OrderStatus `2` or `0` |
-| `Refunded` | OrderStatus `4` |
-| `Rejected` | Declined message, actionCode `2003`, or OrderStatus `3` with an error |
-| `Cancelled` | Cancelled message, or actionCode `10` |
-| `Expired` | actionCode `-2007` |
-| `Failed` | Anything else, including pending orders |
+| `Successful` | OrderStatus `2`: amount deposited |
+| `Refunded` | OrderStatus `4`: transaction refunded |
+| `Expired` | actionCode `-2007`: payment session expired |
+| `Rejected` | OrderStatus `6` or `-1` (declined), or a gateway error with a declined message or actionCode `2003` |
+| `Cancelled` | A gateway error with a cancelled message or actionCode `10` |
+| `Pending` | OrderStatus `0`: registered, not paid yet |
+| `Failed` | Anything else, including unmapped or missing statuses |
 
-Each state also has a boolean method: `isSuccessful()`, `isRefunded()`, `isRejected()`, `isCancelled()`, `isExpired()` and `isFailed()`.
+Each state also has a boolean method: `isSuccessful()`, `isPending()`, `isRefunded()`, `isRejected()`, `isCancelled()` and `isExpired()`. `isFailed()` is true for every unsuccessful final state (rejected, cancelled, expired or failed), but not for a pending order.
 
 The raw gateway error is available through `gatewayCode()` and `gatewayMessage()`, and the full decoded response through `raw()`.
 

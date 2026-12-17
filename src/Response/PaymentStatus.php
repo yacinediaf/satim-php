@@ -10,6 +10,7 @@ namespace YacineDiaf\Satim\Response;
 enum PaymentStatus: string
 {
     case Successful = 'successful';
+    case Pending = 'pending';
     case Refunded = 'refunded';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';

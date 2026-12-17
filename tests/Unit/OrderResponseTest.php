@@ -3,22 +3,35 @@
 declare(strict_types=1);
 
 use YacineDiaf\Satim\Response\OrderResponse;
+use YacineDiaf\Satim\Response\OrderStatus;
 use YacineDiaf\Satim\Response\PaymentStatus;
+
+test('the OrderStatus enum matches the gateway codes', function (): void {
+    expect(OrderStatus::Registered->value)->toBe('0')
+        ->and(OrderStatus::Deposited->value)->toBe('2')
+        ->and(OrderStatus::Refunded->value)->toBe('4')
+        ->and(OrderStatus::Declined->value)->toBe('6')
+        ->and(OrderStatus::DeclinedFallback->value)->toBe('-1')
+        ->and(OrderStatus::tryFrom('1'))->toBeNull()
+        ->and(OrderStatus::tryFrom('3'))->toBeNull();
+});
 
 test('the status is resolved from the gateway fields', function (array $raw, PaymentStatus $expected): void {
     expect((new OrderResponse($raw))->status())->toBe($expected);
 })->with([
-    'successful with OrderStatus 2' => [['errorCode' => '0', 'OrderStatus' => '2'], PaymentStatus::Successful],
-    'successful with OrderStatus 0' => [['errorCode' => '0', 'OrderStatus' => '0'], PaymentStatus::Successful],
-    'refunded with OrderStatus 4' => [['errorCode' => '0', 'OrderStatus' => '4'], PaymentStatus::Refunded],
+    'deposited (2)' => [['errorCode' => '0', 'OrderStatus' => '2'], PaymentStatus::Successful],
+    'deposited as an integer' => [['errorCode' => 0, 'OrderStatus' => 2], PaymentStatus::Successful],
+    'refunded (4)' => [['errorCode' => '0', 'OrderStatus' => '4'], PaymentStatus::Refunded],
+    'registered, not paid (0)' => [['errorCode' => '0', 'OrderStatus' => '0'], PaymentStatus::Pending],
+    'registered with an expired session' => [['errorCode' => '0', 'OrderStatus' => '0', 'actionCode' => '-2007'], PaymentStatus::Expired],
+    'declined (6) without a request error' => [['errorCode' => '0', 'OrderStatus' => '6'], PaymentStatus::Rejected],
+    'declined fallback (-1)' => [['errorCode' => '0', 'OrderStatus' => '-1'], PaymentStatus::Rejected],
     'declined message' => [['errorCode' => '1', 'errorMessage' => 'Payment is declined'], PaymentStatus::Rejected],
     'action code 2003' => [['errorCode' => '1', 'actionCode' => '2003'], PaymentStatus::Rejected],
-    'OrderStatus 3 with an error' => [['errorCode' => '1', 'OrderStatus' => '3'], PaymentStatus::Rejected],
-    'OrderStatus 3 without an error is not a rejection' => [['errorCode' => '0', 'OrderStatus' => '3'], PaymentStatus::Failed],
     'cancelled message' => [['errorCode' => '1', 'errorMessage' => 'Payment is cancelled'], PaymentStatus::Cancelled],
     'action code 10' => [['errorCode' => '1', 'actionCode' => '10'], PaymentStatus::Cancelled],
-    'action code -2007' => [['errorCode' => '0', 'actionCode' => '-2007'], PaymentStatus::Expired],
-    'pending order' => [['errorCode' => '0', 'OrderStatus' => '1'], PaymentStatus::Failed],
+    'unmapped status 1' => [['errorCode' => '0', 'OrderStatus' => '1'], PaymentStatus::Failed],
+    'unmapped status 3' => [['errorCode' => '0', 'OrderStatus' => '3'], PaymentStatus::Failed],
     'empty response' => [[], PaymentStatus::Failed],
 ]);
 
@@ -50,8 +63,34 @@ test('a refund is not counted as a failure', function (): void {
         ->and($response->isFailed())->toBeFalse();
 });
 
-test('a pending order is a failure', function (): void {
-    expect((new OrderResponse(['OrderStatus' => '1']))->isFailed())->toBeTrue();
+test('a pending order is neither successful nor failed', function (): void {
+    $response = new OrderResponse(['errorCode' => '0', 'OrderStatus' => '0']);
+
+    expect($response->isPending())->toBeTrue()
+        ->and($response->isSuccessful())->toBeFalse()
+        ->and($response->isFailed())->toBeFalse()
+        ->and($response->errorMessage())->toBe('Payment is pending');
+});
+
+test('each unsuccessful final state counts as a failure', function (array $raw): void {
+    expect((new OrderResponse($raw))->isFailed())->toBeTrue();
+})->with([
+    'rejected' => [['errorCode' => '0', 'OrderStatus' => '6']],
+    'cancelled' => [['errorCode' => '1', 'actionCode' => '10']],
+    'expired' => [['errorCode' => '0', 'actionCode' => '-2007']],
+    'unknown status' => [['errorCode' => '0', 'OrderStatus' => '3']],
+]);
+
+test('the flags follow the resolved status', function (): void {
+    $rejected = new OrderResponse(['errorCode' => '0', 'OrderStatus' => '6']);
+    $cancelled = new OrderResponse(['errorCode' => '1', 'actionCode' => '10']);
+    $expired = new OrderResponse(['errorCode' => '0', 'actionCode' => '-2007']);
+
+    expect($rejected->isRejected())->toBeTrue()
+        ->and($rejected->isCancelled())->toBeFalse()
+        ->and($cancelled->isCancelled())->toBeTrue()
+        ->and($expired->isExpired())->toBeTrue()
+        ->and($expired->isRejected())->toBeFalse();
 });
 
 test('the success message prefers the response description', function (): void {
