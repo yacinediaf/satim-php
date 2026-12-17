@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use GuzzleHttp\Exception\ConnectException;
-use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use YacineDiaf\Satim\Config\Environment;
@@ -12,14 +11,6 @@ use YacineDiaf\Satim\Exception\InvalidOrderException;
 use YacineDiaf\Satim\Exception\TransportException;
 use YacineDiaf\Satim\Exception\UnexpectedResponseException;
 use YacineDiaf\Satim\Http\GatewayClient;
-
-function clientWith(array $responses): GatewayClient
-{
-    return GatewayClient::create(
-        Environment::Test,
-        GatewayClient::defaultHandlerStack(new MockHandler($responses)),
-    );
-}
 
 test('a successful call returns the decoded body', function (): void {
     $client = clientWith([gatewayResponse(['errorCode' => '0', 'orderId' => 'ORD-1'])]);

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace YacineDiaf\Satim\Response;
 
-use YacineDiaf\Satim\Http\GatewayClient;
-
 /**
  * The result of confirm(), status() and refund().
  *
@@ -63,6 +61,23 @@ final readonly class OrderResponse
         return $this->field('approvalCode');
     }
 
+    /**
+     * The raw gateway error code (errorCode or ErrorCode). The gateway sends "0" when there
+     * is no error, and null is returned when the field is absent.
+     */
+    public function gatewayCode(): ?string
+    {
+        return ErrorFields::code($this->raw);
+    }
+
+    /**
+     * The raw gateway error message (errorMessage or ErrorMessage).
+     */
+    public function gatewayMessage(): ?string
+    {
+        return ErrorFields::message($this->raw);
+    }
+
     public function status(): PaymentStatus
     {
         return match (true) {
@@ -91,7 +106,7 @@ final readonly class OrderResponse
             return false;
         }
 
-        if (str_contains($this->gatewayMessage(), 'Payment is declined')) {
+        if (str_contains($this->gatewayMessage() ?? '', 'Payment is declined')) {
             return true;
         }
 
@@ -108,7 +123,7 @@ final readonly class OrderResponse
             return false;
         }
 
-        return str_contains($this->gatewayMessage(), 'Payment is cancelled')
+        return str_contains($this->gatewayMessage() ?? '', 'Payment is cancelled')
             || $this->field('actionCode') === '10';
     }
 
@@ -147,16 +162,6 @@ final readonly class OrderResponse
 
         return self::firstNonEmpty($this->param('respCode_desc'), $this->field('actionCodeDescription'))
             ?? self::FAILED_MESSAGE;
-    }
-
-    private function gatewayCode(): ?string
-    {
-        return GatewayClient::errorCode($this->raw);
-    }
-
-    private function gatewayMessage(): string
-    {
-        return GatewayClient::errorMessage($this->raw) ?? '';
     }
 
     private function field(string $key): ?string

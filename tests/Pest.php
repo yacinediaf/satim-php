@@ -29,6 +29,19 @@ function satimWith(array $responses, array &$history = []): Satim
 }
 
 /**
+ * Builds a gateway client whose HTTP calls are answered by the given responses.
+ *
+ * @param array<int, mixed> $responses
+ */
+function clientWith(array $responses): GatewayClient
+{
+    return GatewayClient::create(
+        Environment::Test,
+        GatewayClient::defaultHandlerStack(new MockHandler($responses)),
+    );
+}
+
+/**
  * @param array<string, mixed> $data
  */
 function gatewayResponse(array $data, int $status = 200): Response

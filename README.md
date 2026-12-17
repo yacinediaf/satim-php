@@ -41,8 +41,9 @@ $request = PaymentRequest::create(1000, 'https://example.com/success')
 
 $registration = $satim->register($request);
 
-$registration->orderId; // the Satim order ID, store it with your order
-$registration->formUrl; // send the customer to this URL to pay
+$registration->orderId;     // the Satim order ID, store it with your order
+$registration->orderNumber; // your order number, the one you gave or the one generated for you
+$registration->formUrl;     // send the customer to this URL to pay
 
 // In your controller, redirect the customer:
 // header('Location: ' . $registration->formUrl); exit;
@@ -101,6 +102,8 @@ $refund->isRefunded();
 | `Failed` | Anything else, including pending orders |
 
 Each state also has a boolean method: `isSuccessful()`, `isRefunded()`, `isRejected()`, `isCancelled()`, `isExpired()` and `isFailed()`.
+
+The raw gateway error is available through `gatewayCode()` and `gatewayMessage()`, and the full decoded response through `raw()`.
 
 ## Errors
 

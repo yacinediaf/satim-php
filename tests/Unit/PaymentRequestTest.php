@@ -76,6 +76,10 @@ test('a user defined field with a numeric key is rejected', function (): void {
     PaymentRequest::create(1000, 'https://shop.test/ok')->withUserDefinedField('123', 'value');
 })->throws(InvalidArgumentException::class, 'User defined field key must be a string.');
 
+test('a user defined field value must be valid UTF-8', function (): void {
+    PaymentRequest::create(1000, 'https://shop.test/ok')->withUserDefinedField('note', "\xB1\x31");
+})->throws(InvalidArgumentException::class, 'User defined field values must be valid UTF-8.');
+
 test('user defined fields can be added and replaced', function (): void {
     $request = PaymentRequest::create(1000, 'https://shop.test/ok')
         ->withUserDefinedField('customer_id', '1')

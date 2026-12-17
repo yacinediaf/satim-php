@@ -12,10 +12,13 @@ use YacineDiaf\Satim\Exception\UnexpectedResponseException;
 final readonly class RegisterResponse
 {
     /**
+     * @param string $orderId the order ID assigned by Satim
+     * @param string $orderNumber the merchant order number sent with the request (given or generated)
      * @param array<array-key, mixed> $raw
      */
     public function __construct(
         public string $orderId,
+        public string $orderNumber,
         public string $formUrl,
         private array $raw,
     ) {}
@@ -25,7 +28,7 @@ final readonly class RegisterResponse
      *
      * @throws UnexpectedResponseException
      */
-    public static function fromArray(array $data): self
+    public static function fromArray(array $data, string $orderNumber): self
     {
         $orderId = $data['orderId'] ?? null;
         $formUrl = $data['formUrl'] ?? null;
@@ -34,7 +37,7 @@ final readonly class RegisterResponse
             throw new UnexpectedResponseException('Register response is missing orderId or formUrl.');
         }
 
-        return new self($orderId, $formUrl, $data);
+        return new self($orderId, $orderNumber, $formUrl, $data);
     }
 
     /**

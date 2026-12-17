@@ -47,6 +47,7 @@ test('register sends the documented payload and returns the order details', func
             'customer_id' => '12345',
         ])
         ->and($response->orderId)->toBe('ORD-1')
+        ->and($response->orderNumber)->toBe('1234567890')
         ->and($response->formUrl)->toBe('https://pay.test/form')
         ->and($response->raw())->toHaveKey('formUrl');
 });
@@ -68,9 +69,11 @@ test('register generates a 10 digit order number when none is given', function (
     $history = [];
     $satim = satimWith([gatewayResponse(['errorCode' => '0', 'orderId' => 'ORD-1', 'formUrl' => 'https://pay.test/f'])], $history);
 
-    $satim->register(PaymentRequest::create(500, 'https://shop.test/ok'));
+    $response = $satim->register(PaymentRequest::create(500, 'https://shop.test/ok'));
+    $sentOrderNumber = sentForm($history)['form']['orderNumber'];
 
-    expect(sentForm($history)['form']['orderNumber'])->toMatch('/^\d{10}$/');
+    expect($sentOrderNumber)->toMatch('/^\d{10}$/')
+        ->and($response->orderNumber)->toBe($sentOrderNumber);
 });
 
 test('a user defined force_terminal_id overrides the configured terminal', function (): void {

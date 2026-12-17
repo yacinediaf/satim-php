@@ -117,6 +117,19 @@ test('the card and order accessors read the matching fields', function (): void 
         ->and($response->raw())->toHaveKey('orderId');
 });
 
+test('the raw gateway error is exposed whatever the key casing', function (): void {
+    $lower = new OrderResponse(['errorCode' => '2', 'errorMessage' => 'Payment is declined']);
+    $upper = new OrderResponse(['ErrorCode' => 2, 'ErrorMessage' => 'Payment is declined']);
+    $none = new OrderResponse([]);
+
+    expect($lower->gatewayCode())->toBe('2')
+        ->and($lower->gatewayMessage())->toBe('Payment is declined')
+        ->and($upper->gatewayCode())->toBe('2')
+        ->and($upper->gatewayMessage())->toBe('Payment is declined')
+        ->and($none->gatewayCode())->toBeNull()
+        ->and($none->gatewayMessage())->toBeNull();
+});
+
 test('accessors return null for missing or non scalar fields', function (): void {
     $response = new OrderResponse(['Pan' => ['not', 'scalar']]);
 

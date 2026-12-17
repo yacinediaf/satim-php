@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace YacineDiaf\Satim;
 
-use Psr\Log\LoggerInterface;
 use YacineDiaf\Satim\Config\Credentials;
 use YacineDiaf\Satim\Config\Environment;
 use YacineDiaf\Satim\Config\Language;
@@ -12,6 +11,7 @@ use YacineDiaf\Satim\Exception\GatewayException;
 use YacineDiaf\Satim\Exception\InvalidArgumentException;
 use YacineDiaf\Satim\Http\GatewayClient;
 use YacineDiaf\Satim\Payment\PaymentRequest;
+use YacineDiaf\Satim\Response\ErrorFields;
 use YacineDiaf\Satim\Response\OrderResponse;
 use YacineDiaf\Satim\Response\RegisterResponse;
 
@@ -33,9 +33,8 @@ final readonly class Satim
         Credentials $credentials,
         Environment $environment,
         Language $language = Language::FR,
-        ?LoggerInterface $logger = null,
     ): self {
-        return new self($credentials, GatewayClient::create($environment, null, $logger), $language);
+        return new self($credentials, GatewayClient::create($environment), $language);
     }
 
     /**
@@ -45,9 +44,11 @@ final readonly class Satim
      */
     public function register(PaymentRequest $request): RegisterResponse
     {
+        $orderNumber = $request->orderNumber ?? $this->generateOrderNumber();
+
         $payload = [
             ...$this->authentication(),
-            'orderNumber' => $request->orderNumber ?? $this->generateOrderNumber(),
+            'orderNumber' => $orderNumber,
             'amount' => $request->amount * 100,
             'currency' => $request->currency->isoNumericCode(),
             'returnUrl' => $request->returnUrl,
@@ -69,17 +70,15 @@ final readonly class Satim
 
         $data = $this->gateway->post('/register.do', $payload);
 
-        if (GatewayClient::errorCode($data) !== '0') {
-            $message = GatewayClient::errorMessage($data) ?? 'Unknown error';
+        $code = ErrorFields::code($data);
 
-            throw new GatewayException(
-                sprintf('Order registration failed: %s', $message),
-                GatewayClient::errorCode($data),
-                $message,
-            );
+        if ($code !== '0') {
+            $message = ErrorFields::message($data) ?? 'Unknown error';
+
+            throw new GatewayException(sprintf('Order registration failed: %s', $message), $code, $message);
         }
 
-        return RegisterResponse::fromArray($data);
+        return RegisterResponse::fromArray($data, $orderNumber);
     }
 
     /**

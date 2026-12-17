@@ -67,9 +67,13 @@ final readonly class PaymentRequest
             ));
         }
 
-        foreach (array_keys($userDefinedFields) as $key) {
+        foreach ($userDefinedFields as $key => $value) {
             if (! is_string($key)) {
                 throw new InvalidArgumentException('User defined field key must be a string.');
+            }
+
+            if (! mb_check_encoding($value, 'UTF-8')) {
+                throw new InvalidArgumentException('User defined field values must be valid UTF-8.');
             }
         }
     }
@@ -87,17 +91,7 @@ final readonly class PaymentRequest
      */
     public function withFailUrl(string $failUrl): self
     {
-        return new self(
-            amount: $this->amount,
-            returnUrl: $this->returnUrl,
-            failUrl: $failUrl,
-            description: $this->description,
-            orderNumber: $this->orderNumber,
-            currency: $this->currency,
-            language: $this->language,
-            sessionTimeoutSecs: $this->sessionTimeoutSecs,
-            userDefinedFields: $this->userDefinedFields,
-        );
+        return $this->copy(failUrl: $failUrl);
     }
 
     /**
@@ -105,17 +99,7 @@ final readonly class PaymentRequest
      */
     public function withDescription(string $description): self
     {
-        return new self(
-            amount: $this->amount,
-            returnUrl: $this->returnUrl,
-            failUrl: $this->failUrl,
-            description: $description,
-            orderNumber: $this->orderNumber,
-            currency: $this->currency,
-            language: $this->language,
-            sessionTimeoutSecs: $this->sessionTimeoutSecs,
-            userDefinedFields: $this->userDefinedFields,
-        );
+        return $this->copy(description: $description);
     }
 
     /**
@@ -123,47 +107,17 @@ final readonly class PaymentRequest
      */
     public function withOrderNumber(string $orderNumber): self
     {
-        return new self(
-            amount: $this->amount,
-            returnUrl: $this->returnUrl,
-            failUrl: $this->failUrl,
-            description: $this->description,
-            orderNumber: $orderNumber,
-            currency: $this->currency,
-            language: $this->language,
-            sessionTimeoutSecs: $this->sessionTimeoutSecs,
-            userDefinedFields: $this->userDefinedFields,
-        );
+        return $this->copy(orderNumber: $orderNumber);
     }
 
     public function withCurrency(Currency $currency): self
     {
-        return new self(
-            amount: $this->amount,
-            returnUrl: $this->returnUrl,
-            failUrl: $this->failUrl,
-            description: $this->description,
-            orderNumber: $this->orderNumber,
-            currency: $currency,
-            language: $this->language,
-            sessionTimeoutSecs: $this->sessionTimeoutSecs,
-            userDefinedFields: $this->userDefinedFields,
-        );
+        return $this->copy(currency: $currency);
     }
 
     public function withLanguage(Language $language): self
     {
-        return new self(
-            amount: $this->amount,
-            returnUrl: $this->returnUrl,
-            failUrl: $this->failUrl,
-            description: $this->description,
-            orderNumber: $this->orderNumber,
-            currency: $this->currency,
-            language: $language,
-            sessionTimeoutSecs: $this->sessionTimeoutSecs,
-            userDefinedFields: $this->userDefinedFields,
-        );
+        return $this->copy(language: $language);
     }
 
     /**
@@ -171,17 +125,7 @@ final readonly class PaymentRequest
      */
     public function withSessionTimeout(int $seconds): self
     {
-        return new self(
-            amount: $this->amount,
-            returnUrl: $this->returnUrl,
-            failUrl: $this->failUrl,
-            description: $this->description,
-            orderNumber: $this->orderNumber,
-            currency: $this->currency,
-            language: $this->language,
-            sessionTimeoutSecs: $seconds,
-            userDefinedFields: $this->userDefinedFields,
-        );
+        return $this->copy(sessionTimeoutSecs: $seconds);
     }
 
     /**
@@ -203,16 +147,36 @@ final readonly class PaymentRequest
      */
     public function withUserDefinedFields(array $fields): self
     {
+        return $this->copy(userDefinedFields: $fields);
+    }
+
+    /**
+     * Returns a copy with the given values replaced. A with*() method never resets a value
+     * to null, so null means "keep the current value".
+     *
+     * @param array<array-key, string>|null $userDefinedFields
+     *
+     * @throws InvalidArgumentException
+     */
+    private function copy(
+        ?string $failUrl = null,
+        ?string $description = null,
+        ?string $orderNumber = null,
+        ?Currency $currency = null,
+        ?Language $language = null,
+        ?int $sessionTimeoutSecs = null,
+        ?array $userDefinedFields = null,
+    ): self {
         return new self(
             amount: $this->amount,
             returnUrl: $this->returnUrl,
-            failUrl: $this->failUrl,
-            description: $this->description,
-            orderNumber: $this->orderNumber,
-            currency: $this->currency,
-            language: $this->language,
-            sessionTimeoutSecs: $this->sessionTimeoutSecs,
-            userDefinedFields: $fields,
+            failUrl: $failUrl ?? $this->failUrl,
+            description: $description ?? $this->description,
+            orderNumber: $orderNumber ?? $this->orderNumber,
+            currency: $currency ?? $this->currency,
+            language: $language ?? $this->language,
+            sessionTimeoutSecs: $sessionTimeoutSecs ?? $this->sessionTimeoutSecs,
+            userDefinedFields: $userDefinedFields ?? $this->userDefinedFields,
         );
     }
 }

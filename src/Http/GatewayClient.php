@@ -12,13 +12,12 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 use YacineDiaf\Satim\Config\Environment;
 use YacineDiaf\Satim\Exception\InvalidCredentialsException;
 use YacineDiaf\Satim\Exception\InvalidOrderException;
 use YacineDiaf\Satim\Exception\TransportException;
 use YacineDiaf\Satim\Exception\UnexpectedResponseException;
+use YacineDiaf\Satim\Response\ErrorFields;
 
 /**
  * The only class that talks to the Satim HTTP API.
@@ -33,14 +32,10 @@ final readonly class GatewayClient
     public function __construct(
         private Environment $environment,
         private ClientInterface $http,
-        private LoggerInterface $logger = new NullLogger(),
     ) {}
 
-    public static function create(
-        Environment $environment,
-        ?HandlerStack $stack = null,
-        ?LoggerInterface $logger = null,
-    ): self {
+    public static function create(Environment $environment, ?HandlerStack $stack = null): self
+    {
         $http = new Client([
             'handler' => $stack ?? self::defaultHandlerStack(),
             'timeout' => self::TIMEOUT_SECONDS,
@@ -48,7 +43,7 @@ final readonly class GatewayClient
             'verify' => true,
         ]);
 
-        return new self($environment, $http, $logger ?? new NullLogger());
+        return new self($environment, $http);
     }
 
     /**
@@ -93,8 +88,6 @@ final readonly class GatewayClient
                 'http_errors' => false,
             ]);
         } catch (GuzzleException $exception) {
-            $this->logger->error('Satim request failed.', ['endpoint' => $endpoint]);
-
             throw new TransportException('Network error: ' . $exception->getMessage(), 0, $exception);
         }
 
@@ -110,8 +103,8 @@ final readonly class GatewayClient
             throw new UnexpectedResponseException('Invalid JSON response from Satim.');
         }
 
-        $code = self::errorCode($data);
-        $message = self::errorMessage($data);
+        $code = ErrorFields::code($data);
+        $message = ErrorFields::message($data);
 
         if ($code === '6' && $message === 'Unknown order id') {
             throw new InvalidOrderException('Invalid order ID.');
@@ -122,25 +115,5 @@ final readonly class GatewayClient
         }
 
         return $data;
-    }
-
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    public static function errorCode(array $data): ?string
-    {
-        $code = $data['errorCode'] ?? $data['ErrorCode'] ?? null;
-
-        return is_scalar($code) ? (string) $code : null;
-    }
-
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    public static function errorMessage(array $data): ?string
-    {
-        $message = $data['errorMessage'] ?? $data['ErrorMessage'] ?? null;
-
-        return is_scalar($message) ? (string) $message : null;
     }
 }
