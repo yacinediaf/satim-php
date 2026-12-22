@@ -145,6 +145,7 @@ test('the card and order accessors read the matching fields', function (): void 
         'expiration' => '2030-12',
         'Pan' => '600000******0001',
         'approvalCode' => 'A1B2',
+        'params' => ['respCode' => '00'],
     ]);
 
     expect($response->orderId())->toBe('ORD-1')
@@ -153,6 +154,7 @@ test('the card and order accessors read the matching fields', function (): void 
         ->and($response->cardExpiry())->toBe('2030-12')
         ->and($response->cardPan())->toBe('600000******0001')
         ->and($response->approvalCode())->toBe('A1B2')
+        ->and($response->respCode())->toBe('00')
         ->and($response->raw())->toHaveKey('orderId');
 });
 
@@ -173,5 +175,6 @@ test('accessors return null for missing or non scalar fields', function (): void
     $response = new OrderResponse(['Pan' => ['not', 'scalar']]);
 
     expect($response->orderId())->toBeNull()
-        ->and($response->cardPan())->toBeNull();
+        ->and($response->cardPan())->toBeNull()
+        ->and($response->respCode())->toBeNull();
 });
