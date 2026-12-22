@@ -63,6 +63,11 @@ final readonly class OrderResponse
         return $this->field('approvalCode');
     }
 
+    public function respCode(): ?string
+    {
+        return $this->param('respCode');
+    }
+
     /**
      * The raw gateway error code (errorCode or ErrorCode). The gateway sends "0" when there
      * is no error, and null is returned when the field is absent.
