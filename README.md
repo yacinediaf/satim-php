@@ -16,7 +16,7 @@ A PHP client for the [Satim.dz](https://satim.dz) payment gateway, used for CIB 
 composer require yacinediaf/satim-php:^0.1
 ```
 
-The current version is `v0.1.0`.
+The current version is `v0.1.1`.
 
 ## Quick start
 
