@@ -9,7 +9,7 @@ namespace YacineDiaf\Satim\Config;
  */
 enum Environment: string
 {
-    case Test = 'https://test.satim.dz/payment/rest';
+    case Test = 'https://test2.satim.dz/payment/rest';
     case Production = 'https://cib.satim.dz/payment/rest';
 
     public function baseUrl(): string

@@ -129,14 +129,14 @@ test('a register response without an order ID or form URL is rejected', function
     $satim->register(PaymentRequest::create(500, 'https://shop.test/ok'));
 })->throws(UnexpectedResponseException::class, 'Register response is missing orderId or formUrl.');
 
-test('confirm posts the order ID and language to confirmOrder.do', function (): void {
+test('confirm posts the order ID and language to acknowledgeTransaction.do', function (): void {
     $history = [];
     $satim = satimWith([gatewayResponse(['errorCode' => '0', 'OrderStatus' => '2'])], $history);
 
     $response = $satim->confirm('ORD-1');
     $sent = sentForm($history);
 
-    expect($sent['path'])->toBe('/payment/rest/confirmOrder.do')
+    expect($sent['path'])->toBe('/payment/rest/public/acknowledgeTransaction.do')
         ->and($sent['form'])->toBe([
             'userName' => 'user',
             'password' => 'secret',
@@ -146,13 +146,13 @@ test('confirm posts the order ID and language to confirmOrder.do', function (): 
         ->and($response->isSuccessful())->toBeTrue();
 });
 
-test('status posts the order ID to getOrderStatus.do', function (): void {
+test('status posts the order ID to acknowledgeTransaction.do', function (): void {
     $history = [];
     $satim = satimWith([gatewayResponse(['errorCode' => '0', 'OrderStatus' => '4'])], $history);
 
     $response = $satim->status('ORD-1');
 
-    expect(sentForm($history)['path'])->toBe('/payment/rest/getOrderStatus.do')
+    expect(sentForm($history)['path'])->toBe('/payment/rest/public/acknowledgeTransaction.do')
         ->and($response->isRefunded())->toBeTrue();
 });
 
