@@ -15,7 +15,7 @@ use YacineDiaf\Satim\Http\GatewayClient;
 test('a successful call returns the decoded body', function (): void {
     $client = clientWith([gatewayResponse(['errorCode' => '0', 'orderId' => 'ORD-1'])]);
 
-    expect($client->post('/getOrderStatus.do', []))->toBe(['errorCode' => '0', 'orderId' => 'ORD-1']);
+    expect($client->post('/public/acknowledgeTransaction.do', []))->toBe(['errorCode' => '0', 'orderId' => 'ORD-1']);
 });
 
 test('the default client can be created without a custom stack', function (): void {

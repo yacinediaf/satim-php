@@ -72,9 +72,11 @@ $refund->isRefunded();
 | Method | Gateway endpoint | Returns |
 |---|---|---|
 | `register(PaymentRequest $request)` | `register.do` | `RegisterResponse` |
-| `confirm(string $orderId)` | `confirmOrder.do` | `OrderResponse` |
-| `status(string $orderId)` | `getOrderStatus.do` | `OrderResponse` |
+| `confirm(string $orderId)` | `public/acknowledgeTransaction.do` | `OrderResponse` |
+| `status(string $orderId)` | `public/acknowledgeTransaction.do` | `OrderResponse` |
 | `refund(string $orderId, int $amount)` | `refund.do` | `OrderResponse` |
+
+`confirm()` and `status()` call the same endpoint: the gateway acknowledges the order and returns its status. Calling `status()` therefore also acknowledges the order.
 
 ## Payment request rules
 

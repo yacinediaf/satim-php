@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- `Environment::Test` now points to `https://test2.satim.dz/payment/rest`.
+- `confirm()` and `status()` now call `public/acknowledgeTransaction.do`, which confirms the order and returns its status. As a result, `status()` also acknowledges the order.
+
 ## [0.1.0-rc.2] - 2026-12-17
 
 ### Added

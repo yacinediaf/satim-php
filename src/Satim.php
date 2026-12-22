@@ -82,19 +82,20 @@ final readonly class Satim
     }
 
     /**
-     * Confirms an order (confirmOrder.do).
+     * Confirms an order (public/acknowledgeTransaction.do).
      */
     public function confirm(string $orderId): OrderResponse
     {
-        return $this->orderRequest('/confirmOrder.do', $orderId, 'Order ID is required for confirmation.');
+        return $this->orderRequest('/public/acknowledgeTransaction.do', $orderId, 'Order ID is required for confirmation.');
     }
 
     /**
-     * Fetches the status of an order (getOrderStatus.do).
+     * Fetches the status of an order (public/acknowledgeTransaction.do).
+     * The gateway also acknowledges the order on this call.
      */
     public function status(string $orderId): OrderResponse
     {
-        return $this->orderRequest('/getOrderStatus.do', $orderId, 'Order ID is required for status check.');
+        return $this->orderRequest('/public/acknowledgeTransaction.do', $orderId, 'Order ID is required for status check.');
     }
 
     /**
