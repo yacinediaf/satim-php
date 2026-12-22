@@ -1,3 +1,5 @@
+![Satim](images/satim.png)
+
 # satim-php
 
 A PHP client for the [Satim.dz](https://satim.dz) payment gateway, used for CIB and EDAHABIA card payments in Algeria.
@@ -11,10 +13,10 @@ A PHP client for the [Satim.dz](https://satim.dz) payment gateway, used for CIB 
 ## Installation
 
 ```bash
-composer require yacinediaf/satim-php:^0.1@RC
+composer require yacinediaf/satim-php:^0.1
 ```
 
-The package is in release-candidate stage, so the `@RC` flag is needed until `0.1.0` is released.
+The current version is `v0.1.0`.
 
 ## Quick start
 
@@ -34,12 +36,12 @@ $satim = Satim::create(
 
 // 1. Register the order (amounts are in DZD).
 $request = PaymentRequest::create(1000, 'https://example.com/success')
-    ->withFailUrl('https://example.com/fail')
-    ->withDescription('Product purchase')
-    ->withOrderNumber('1234567890')
-    ->withLanguage(Language::AR)
-    ->withSessionTimeout(600)
-    ->withUserDefinedField('customer_id', '12345');
+    ->withFailUrl('https://example.com/fail') // optional: fallback to the returnUrl
+    ->withDescription('Product purchase') // optional
+    ->withOrderNumber('1234567890') // optional: it generates random number for you in case if you do not explicitly add one 
+    ->withLanguage(Language::AR) // the language on which the satim form gonna be
+    ->withSessionTimeout(600) // optional
+    ->withUserDefinedField('customer_id', '12345'); // optional
 
 $registration = $satim->register($request);
 
@@ -47,10 +49,8 @@ $registration->orderId;     // the Satim order ID, store it with your order
 $registration->orderNumber; // your order number, the one you gave or the one generated for you
 $registration->formUrl;     // send the customer to this URL to pay
 
-// In your controller, redirect the customer:
-// header('Location: ' . $registration->formUrl); exit;
 
-// 2. After the customer returns from the payment page, confirm the order.
+// 2. After the customer returns from the payment page, confirm the order BY passing the orderId obtained by SATIM to the confirm().
 $confirmation = $satim->confirm($orderId);
 
 if ($confirmation->isSuccessful()) {
