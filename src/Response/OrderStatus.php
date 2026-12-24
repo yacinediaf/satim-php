@@ -12,17 +12,17 @@ namespace YacineDiaf\Satim\Response;
 enum OrderStatus: string
 {
     /** Order registered, but not paid. */
-    case Registered = '0';
+    case Registered = 0;
 
     /** Amount was deposited successfully. */
-    case Deposited = '2';
+    case Deposited = 2;
 
     /** Transaction has been refunded. */
-    case Refunded = '4';
+    case Refunded = 4;
 
     /** Authorization is declined. */
-    case Declined = '6';
+    case Declined = 6;
 
     /** Decline status returned when none of the other statuses is suitable. */
-    case DeclinedFallback = '-1';
+    case DeclinedFallback = -1;
 }

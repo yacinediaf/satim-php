@@ -38,6 +38,11 @@ final readonly class OrderResponse
         return $this->field('orderId');
     }
 
+    public function amount(): ?string
+    {
+        return $this->field('amount');
+    }
+
     public function ipAddress(): ?string
     {
         return $this->field('Ip');
@@ -66,6 +71,16 @@ final readonly class OrderResponse
     public function respCode(): ?string
     {
         return $this->param('respCode');
+    }
+
+    public function actionCode(): ?int
+    {
+        return $this->field('actionCode');
+    }
+
+    public function actionCodeDescription(): ?string
+    {
+        return $this->field('actionCodeDescription');
     }
 
     /**
