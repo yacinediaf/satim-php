@@ -9,7 +9,7 @@ namespace YacineDiaf\Satim\Response;
  *
  * Codes the package does not map (1 and 3) have no case, so tryFrom() returns null for them.
  */
-enum OrderStatus: string
+enum OrderStatus: int
 {
     /** Order registered, but not paid. */
     case Registered = 0;

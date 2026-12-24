@@ -7,13 +7,13 @@ use YacineDiaf\Satim\Response\OrderStatus;
 use YacineDiaf\Satim\Response\PaymentStatus;
 
 test('the OrderStatus enum matches the gateway codes', function (): void {
-    expect(OrderStatus::Registered->value)->toBe('0')
-        ->and(OrderStatus::Deposited->value)->toBe('2')
-        ->and(OrderStatus::Refunded->value)->toBe('4')
-        ->and(OrderStatus::Declined->value)->toBe('6')
-        ->and(OrderStatus::DeclinedFallback->value)->toBe('-1')
-        ->and(OrderStatus::tryFrom('1'))->toBeNull()
-        ->and(OrderStatus::tryFrom('3'))->toBeNull();
+    expect(OrderStatus::Registered->value)->toBe(0)
+        ->and(OrderStatus::Deposited->value)->toBe(2)
+        ->and(OrderStatus::Refunded->value)->toBe(4)
+        ->and(OrderStatus::Declined->value)->toBe(6)
+        ->and(OrderStatus::DeclinedFallback->value)->toBe(-1)
+        ->and(OrderStatus::tryFrom(1))->toBeNull()
+        ->and(OrderStatus::tryFrom(3))->toBeNull();
 });
 
 test('the status is resolved from the gateway fields', function (array $raw, PaymentStatus $expected): void {
@@ -32,6 +32,7 @@ test('the status is resolved from the gateway fields', function (array $raw, Pay
     'action code 10' => [['errorCode' => '1', 'actionCode' => '10'], PaymentStatus::Cancelled],
     'unmapped status 1' => [['errorCode' => '0', 'OrderStatus' => '1'], PaymentStatus::Failed],
     'unmapped status 3' => [['errorCode' => '0', 'OrderStatus' => '3'], PaymentStatus::Failed],
+    'non-numeric status' => [['errorCode' => '0', 'OrderStatus' => 'abc'], PaymentStatus::Failed],
     'empty response' => [[], PaymentStatus::Failed],
 ]);
 
@@ -177,4 +178,21 @@ test('accessors return null for missing or non scalar fields', function (): void
     expect($response->orderId())->toBeNull()
         ->and($response->cardPan())->toBeNull()
         ->and($response->respCode())->toBeNull();
+});
+
+test('the amount and action code accessors read the matching fields', function (): void {
+    $response = new OrderResponse([
+        'amount' => '150000',
+        'actionCode' => '-2007',
+        'actionCodeDescription' => 'Session expired',
+    ]);
+
+    expect($response->amount())->toBe('150000')
+        ->and($response->actionCode())->toBe(-2007)
+        ->and($response->actionCodeDescription())->toBe('Session expired')
+        ->and((new OrderResponse(['actionCode' => 0]))->actionCode())->toBe(0)
+        ->and((new OrderResponse(['actionCode' => 'abc']))->actionCode())->toBeNull()
+        ->and((new OrderResponse([]))->actionCode())->toBeNull()
+        ->and((new OrderResponse([]))->amount())->toBeNull()
+        ->and((new OrderResponse([]))->actionCodeDescription())->toBeNull();
 });

@@ -75,7 +75,7 @@ final readonly class OrderResponse
 
     public function actionCode(): ?int
     {
-        return $this->field('actionCode');
+        return $this->intField('actionCode');
     }
 
     public function actionCodeDescription(): ?string
@@ -105,7 +105,8 @@ final readonly class OrderResponse
      */
     public function status(): PaymentStatus
     {
-        $orderStatus = OrderStatus::tryFrom($this->field('OrderStatus') ?? '');
+        $code = $this->intField('OrderStatus');
+        $orderStatus = $code === null ? null : OrderStatus::tryFrom($code);
 
         return match (true) {
             $orderStatus === OrderStatus::Deposited => PaymentStatus::Successful,
@@ -205,6 +206,11 @@ final readonly class OrderResponse
     private function field(string $key): ?string
     {
         return self::scalar($this->raw[$key] ?? null);
+    }
+
+    private function intField(string $key): ?int
+    {
+        return filter_var($this->field($key), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
     }
 
     private function param(string $key): ?string
