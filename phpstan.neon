@@ -3,3 +3,9 @@ parameters:
     paths:
         - src
     treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # HandlerStack is generic on Guzzle 8 only; a type argument would break analysis on Guzzle 7.
+        -
+            identifier: missingType.generics
+            path: src/Http/GatewayClient.php
+            reportUnmatched: false

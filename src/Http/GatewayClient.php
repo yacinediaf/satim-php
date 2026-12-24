@@ -57,7 +57,7 @@ final readonly class GatewayClient
                 int $retries,
                 RequestInterface $request,
                 ?ResponseInterface $response = null,
-                ?\Throwable $exception = null,
+                mixed $exception = null,
             ): bool => $retries < self::MAX_ATTEMPTS - 1 && $exception instanceof ConnectException,
             static fn (int $retries): int => 200 * (2 ** $retries),
         ), 'satim-retry');
@@ -71,7 +71,7 @@ final readonly class GatewayClient
      * Business errors 5 and 6 are mapped to exceptions. Every other gateway code is
      * returned as data, so status checks can still inspect declined or cancelled orders.
      *
-     * @param array<string, mixed> $payload
+     * @param array<string, scalar|null> $payload
      *
      * @return array<array-key, mixed>
      *
