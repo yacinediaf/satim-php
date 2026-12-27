@@ -13,10 +13,10 @@ A PHP client for the [Satim.dz](https://satim.dz) payment gateway, used for CIB 
 ## Installation
 
 ```bash
-composer require yacinediaf/satim-php:^0.1
+composer require yacinediaf/satim-php:^0.2
 ```
 
-The current version is `v0.1.3`.
+The current version is `v0.2.0`.
 
 ## Quick start
 
