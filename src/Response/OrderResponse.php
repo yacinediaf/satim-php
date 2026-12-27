@@ -14,12 +14,6 @@ namespace YacineDiaf\Satim\Response;
  */
 final readonly class OrderResponse
 {
-    private const REJECTED_MESSAGE = '« Votre transaction a été rejetée/ Your transaction was rejected/ تم رفض معاملتك »';
-    private const REFUNDED_MESSAGE = 'Payment was refunded';
-    private const PENDING_MESSAGE = 'Payment is pending';
-    private const SUCCESS_MESSAGE = 'Payment was successful';
-    private const FAILED_MESSAGE = 'Payment failed';
-
     /**
      * @param array<array-key, mixed> $raw the decoded gateway response
      */
@@ -168,25 +162,13 @@ final readonly class OrderResponse
         ], true);
     }
 
-    public function successMessage(): string
+    /**
+     * The message to show the customer, as SATIM requires: params.respCode_desc when
+     * present, otherwise actionCodeDescription. Null when the gateway sent neither.
+     */
+    public function message(): ?string
     {
-        if (! $this->isSuccessful()) {
-            return $this->errorMessage();
-        }
-
-        return self::firstNonEmpty($this->param('respCode_desc'), $this->field('actionCodeDescription'))
-            ?? self::SUCCESS_MESSAGE;
-    }
-
-    public function errorMessage(): string
-    {
-        return match ($this->status()) {
-            PaymentStatus::Rejected => self::REJECTED_MESSAGE,
-            PaymentStatus::Refunded => self::REFUNDED_MESSAGE,
-            PaymentStatus::Pending => self::PENDING_MESSAGE,
-            default => self::firstNonEmpty($this->param('respCode_desc'), $this->field('actionCodeDescription'))
-                ?? self::FAILED_MESSAGE,
-        };
+        return self::firstNonEmpty($this->param('respCode_desc'), $this->field('actionCodeDescription'));
     }
 
     /**

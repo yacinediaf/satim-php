@@ -70,7 +70,7 @@ test('a pending order is neither successful nor failed', function (): void {
     expect($response->isPending())->toBeTrue()
         ->and($response->isSuccessful())->toBeFalse()
         ->and($response->isFailed())->toBeFalse()
-        ->and($response->errorMessage())->toBe('Payment is pending');
+        ->and($response->message())->toBeNull();
 });
 
 test('each unsuccessful final state counts as a failure', function (array $raw): void {
@@ -94,49 +94,41 @@ test('the flags follow the resolved status', function (): void {
         ->and($expired->isRejected())->toBeFalse();
 });
 
-test('the success message prefers the response description', function (): void {
+test('the message prefers the response description', function (): void {
     $response = new OrderResponse([
         'OrderStatus' => '2',
         'params' => ['respCode_desc' => 'Approved'],
         'actionCodeDescription' => 'Action description',
     ]);
 
-    expect($response->successMessage())->toBe('Approved');
+    expect($response->message())->toBe('Approved');
 });
 
-test('the success message falls back to the action description, then to a default', function (): void {
-    $withAction = new OrderResponse(['OrderStatus' => '2', 'actionCodeDescription' => 'Action description']);
-    $withNothing = new OrderResponse(['OrderStatus' => '2', 'params' => ['respCode_desc' => '']]);
+test('the message falls back to the action description when the response description is missing or empty', function (): void {
+    $missing = new OrderResponse(['OrderStatus' => '2', 'actionCodeDescription' => 'Action description']);
+    $empty = new OrderResponse([
+        'OrderStatus' => '2',
+        'params' => ['respCode_desc' => ''],
+        'actionCodeDescription' => 'Action description',
+    ]);
 
-    expect($withAction->successMessage())->toBe('Action description')
-        ->and($withNothing->successMessage())->toBe('Payment was successful');
+    expect($missing->message())->toBe('Action description')
+        ->and($empty->message())->toBe('Action description');
 });
 
-test('the success message returns the error message when the payment did not succeed', function (): void {
-    $response = new OrderResponse(['errorCode' => '1', 'errorMessage' => 'Payment is cancelled']);
-
-    expect($response->successMessage())->toBe('Payment failed');
+test('the message is null when the gateway sent no description', function (): void {
+    expect((new OrderResponse(['OrderStatus' => '2', 'params' => ['respCode_desc' => '']]))->message())->toBeNull()
+        ->and((new OrderResponse(['errorCode' => '1']))->message())->toBeNull();
 });
 
-test('the error message for a rejection is the bilingual rejection notice', function (): void {
-    $response = new OrderResponse(['errorCode' => '1', 'actionCode' => '2003']);
-
-    expect($response->errorMessage())->toContain('Your transaction was rejected');
-});
-
-test('the error message for a refund says the payment was refunded', function (): void {
-    expect((new OrderResponse(['OrderStatus' => '4']))->errorMessage())->toBe('Payment was refunded');
-});
-
-test('the error message uses the response description, then the action description, then a default', function (): void {
-    $withParam = new OrderResponse(['errorCode' => '1', 'params' => ['respCode_desc' => 'Insufficient funds']]);
-    $withAction = new OrderResponse(['errorCode' => '1', 'actionCodeDescription' => 'Session expired']);
-    $withNothing = new OrderResponse(['errorCode' => '1']);
-
-    expect($withParam->errorMessage())->toBe('Insufficient funds')
-        ->and($withAction->errorMessage())->toBe('Session expired')
-        ->and($withNothing->errorMessage())->toBe('Payment failed');
-});
+test('the message comes from the gateway whatever the status', function (array $raw): void {
+    expect((new OrderResponse($raw))->message())->toBe('Gateway description');
+})->with([
+    'rejected' => [['OrderStatus' => '6', 'params' => ['respCode_desc' => 'Gateway description']]],
+    'refunded' => [['OrderStatus' => '4', 'actionCodeDescription' => 'Gateway description']],
+    'pending' => [['OrderStatus' => '0', 'actionCodeDescription' => 'Gateway description']],
+    'failed' => [['errorCode' => '1', 'params' => ['respCode_desc' => 'Gateway description']]],
+]);
 
 test('the card and order accessors read the matching fields', function (): void {
     $response = new OrderResponse([

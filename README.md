@@ -53,11 +53,11 @@ $registration->formUrl;     // send the customer to this URL to pay
 // 2. After the customer returns from the payment page, confirm the order BY passing the orderId obtained by SATIM to the confirm().
 $confirmation = $satim->confirm($orderId);
 
-if ($confirmation->isSuccessful()) {
-    echo $confirmation->successMessage();
-} else {
-    echo $confirmation->errorMessage();
-}
+$confirmation->isSuccessful(); // true when the amount was deposited
+
+// The message to show the customer, as SATIM requires: params.respCode_desc,
+// otherwise actionCodeDescription. Null when the gateway sent neither.
+echo $confirmation->message();
 
 // 3. Check the status at any time.
 $status = $satim->status($orderId)->status(); // PaymentStatus enum
@@ -107,6 +107,8 @@ $refund->isRefunded();
 | `Failed` | Anything else, including unmapped or missing statuses |
 
 Each state also has a boolean method: `isSuccessful()`, `isPending()`, `isRefunded()`, `isRejected()`, `isCancelled()` and `isExpired()`. `isFailed()` is true for every unsuccessful final state (rejected, cancelled, expired or failed), but not for a pending order.
+
+`message()` returns the text SATIM asks merchants to show the customer: `params.respCode_desc` when present, otherwise `actionCodeDescription`, or null when the gateway sent neither. The package adds no message of its own.
 
 The raw gateway error is available through `gatewayCode()` and `gatewayMessage()`, and the full decoded response through `raw()`.
 

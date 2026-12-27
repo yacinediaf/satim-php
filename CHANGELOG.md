@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `OrderResponse::message()`, returning `params.respCode_desc` when present, otherwise `actionCodeDescription`, or null, following SATIM's convention.
+
+### Removed
+
+- `OrderResponse::successMessage()` and `OrderResponse::errorMessage()`, along with their built-in fallback texts (including the bilingual rejection notice). Use `message()` instead.
+
 ## [0.1.3] - 2026-12-24
 
 ### Changed
